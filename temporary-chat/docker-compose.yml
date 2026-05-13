@@ -1,0 +1,32 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - REDIS_URL=redis://redis:6379
+      - CORS_ORIGIN=http://localhost:5173
+      - SESSION_TTL_SECONDS=21600
+      - ROOM_EMPTY_EXPIRATION_SECONDS=300
+      - ROOM_INACTIVE_EXPIRATION_SECONDS=1800
+      - MESSAGE_HISTORY_SECONDS=1800
+    depends_on:
+      - redis
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3000
+      - VITE_SOCKET_URL=http://localhost:3000
+    depends_on:
+      - backend
